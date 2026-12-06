@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0d9488">
+  <meta name="description" content="ثبت حوادث ورزشی - نسخه حرفه‌ای آفلاین">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="حوادث ورزشی">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>ثبت حوادث ورزشی</title>
+  <style>
+    :root {
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --bg: #f0fdfa;
+      --card: #ffffff;
+      --text: #134e4a;
+      --muted: #64748b;
+      --danger: #ef4444;
+      --border: #ccfbf1;
+      --shadow: 0 4px 14px rgba(13, 148, 136, 0.12);
+      --warning: #f59e0b;
+      --info: #3b82f6;
+      --input-bg: #f8fffe;
+    }
+
+    body.dark {
+      --primary: #14b8a6;
+      --primary-dark: #2dd4bf;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #334155;
+      --shadow: 0 4px 14px rgba(0,0,0,0.4);
+      --input-bg: #0f172a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, 'Vazirmatn', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding-bottom: 80px;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0d9488, #0f766e);
+      color: white;
+      padding: 0.9rem 1rem;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    body.dark header {
+      background: linear-gradient(135deg, #0f766e, #134e4a);
+    }
+
+    header .title-wrap { flex: 1; text-align: center; }
+    header h1 { font-size: 1.2rem; font-weight: 700; }
+    header p { font-size: 0.75rem; opacity: 0.9; }
+
+    .theme-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container { max-width: 680px; margin: 0 auto; padding: 1rem; }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 1.2rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 1rem;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+      color: var(--text);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.7rem 0.85rem;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: var(--input-bg);
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      margin-bottom: 0.9rem;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18);
+    }
+
+    input.error, select.error, textarea.error {
+      border-color: var(--danger);
+    }
+
+    textarea { min-height: 85px; resize: vertical; }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.7rem;
+    }
+
+    @media (max-width: 480px) {
+      .row { grid-template-columns: 1fr; }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.75rem 1.15rem;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+      width: 100%;
+    }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary { background: var(--primary); color: white; box-shadow: 0 4px 12px rgba(13,148,136,0.3); }
+    .btn-primary:hover { filter: brightness(0.95); }
+    .btn-secondary { background: #e0f2f1; color: #0f766e; }
+    body.dark .btn-secondary { background: #334155; color: #99f6e4; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; }
+    body.dark .btn-danger { background: #7f1d1d; color: #fecaca; }
+    .btn-info { background: #dbeafe; color: #1e40af; }
+    body.dark .btn-info { background: #1e3a8a; color: #bfdbfe; }
+    .btn-warning { background: #fef3c7; color: #92400e; }
+    .btn-sm { padding: 0.45rem 0.8rem; font-size: 0.82rem; width: auto; }
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--text);
+    }
+
+    .record-list { list-style: none; }
+
+    .record-item {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 0.7rem;
+      border-right: 4px solid var(--primary);
+      position: relative;
+    }
+
+    .record-item h3 {
+      font-size: 0.98rem;
+      margin-bottom: 0.25rem;
+      padding-left: 2.2rem;
+    }
+
+    .record-meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 0.3rem; }
+    .record-desc { font-size: 0.88rem; color: var(--text); white-space: pre-wrap; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      margin-left: 0.2rem;
+    }
+    .badge-low { background: #d1fae5; color: #065f46; }
+    .badge-med { background: #fef3c7; color: #92400e; }
+    .badge-high { background: #fee2e2; color: #991b1b; }
+    body.dark .badge-low { background: #064e3b; color: #6ee7b7; }
+    body.dark .badge-med { background: #78350f; color: #fcd34d; }
+    body.dark .badge-high { background: #7f1d1d; color: #fca5a5; }
+
+    .empty { text-align: center; padding: 2rem 1rem; color: var(--muted); }
+
+    .toast {
+      position: fixed;
+      bottom: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #134e4a;
+      color: white;
+      padding: 0.7rem 1.4rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      z-index: 200;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      max-width: 90%;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; }
+
+    .bottom-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 0.45rem 0.5rem;
+      display: flex;
+      gap: 0.3rem;
+      z-index: 90;
+      box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
+    }
+
+    .bottom-bar .nav-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.1rem;
+      padding: 0.4rem 0.25rem;
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .bottom-bar .nav-btn.active {
+      background: #ecfdf5;
+      color: var(--primary-dark);
+    }
+    body.dark .bottom-bar .nav-btn.active {
+      background: #134e4a;
+      color: #5eead4;
+    }
+    .bottom-bar .nav-btn span.icon { font-size: 1.2rem; }
+
+    .install-banner {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 12px;
+      padding: 0.8rem 1rem;
+      margin-bottom: 1rem;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.7rem;
+    }
+    body.dark .install-banner { background: #134e4a; border-color: #0f766e; }
+    .install-banner.show { display: flex; }
+    .install-banner p { font-size: 0.82rem; flex: 1; }
+
+    .count-badge {
+      background: var(--primary);
+      color: white;
+      font-size: 0.7rem;
+      padding: 0.1rem 0.4rem;
+      border-radius: 999px;
+      margin-right: 0.3rem;
+    }
+
+    .item-actions {
+      position: absolute;
+      top: 0.65rem;
+      left: 0.55rem;
+      display: flex;
+      gap: 0.25rem;
+    }
+    .item-actions button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 0.2rem;
+    }
+    .item-actions button:hover { color: var(--primary); }
+    .item-actions .del:hover { color: var(--danger); }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+      margin-bottom: 1.1rem;
+    }
+    @media (min-width: 480px) {
+      .stats-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, #f0fdfa, #ecfdf5);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.9rem 0.6rem;
+      text-align: center;
+    }
+    body.dark .stat-card { background: linear-gradient(135deg, #1e293b, #0f172a); }
+    .stat-card.danger { background: linear-gradient(135deg, #fef2f2, #fee2e2); border-color: #fecaca; }
+    .stat-card.warning { background: linear-gradient(135deg, #fffbeb, #fef3c7); border-color: #fde68a; }
+    .stat-card.info { background: linear-gradient(135deg, #eff6ff, #dbeafe); border-color: #bfdbfe; }
+    body.dark .stat-card.danger { background: #7f1d1d; border-color: #991b1b; }
+    body.dark .stat-card.warning { background: #78350f; border-color: #92400e; }
+    body.dark .stat-card.info { background: #1e3a8a; border-color: #1e40af; }
+
+    .stat-card .num {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1.2;
+    }
+    .stat-card.danger .num { color: #b91c1c; }
+    .stat-card.warning .num { color: #b45309; }
+    .stat-card.info .num { color: #1d4ed8; }
+    body.dark .stat-card.danger .num { color: #fca5a5; }
+    body.dark .stat-card.warning .num { color: #fcd34d; }
+    body.dark .stat-card.info .num { color: #93c5fd; }
+
+    .stat-card .label { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
+
+    .chart-section { margin-bottom: 1.1rem; }
+    .chart-section h3 { font-size: 0.92rem; margin-bottom: 0.65rem; color: var(--primary-dark); }
+
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin-bottom: 0.5rem;
+      font-size: 0.82rem;
+    }
+    .bar-label {
+      width: 95px;
+      flex-shrink: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text);
+    }
+    .bar-track {
+      flex: 1;
+      height: 16px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #14b8a6);
+      border-radius: 999px;
+      min-width: 2px;
+      transition: width 0.4s ease;
+    }
+    .bar-fill.high { background: linear-gradient(90deg, #ef4444, #f87171); }
+    .bar-fill.med { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .bar-fill.low { background: linear-gradient(90deg, #10b981, #34d399); }
+    .bar-value {
+      width: 26px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--primary-dark);
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.55rem;
+      margin-bottom: 0.7rem;
+    }
+    .filter-row select, .filter-row input {
+      margin-bottom: 0;
+      font-size: 0.88rem;
+      padding: 0.55rem 0.65rem;
+    }
+
+    .report-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.55rem;
+      margin-top: 0.9rem;
+    }
+
+    .search-box { margin-bottom: 0.9rem; }
+    .search-box input { margin-bottom: 0; }
+
+    /* Checklist */
+    .checklist {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .checklist h3 {
+      font-size: 0.92rem;
+      margin-bottom: 0.6rem;
+      color: var(--primary-dark);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .checklist-items { display: none; }
+    .checklist.open .checklist-items { display: block; }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0;
+      font-size: 0.88rem;
+    }
+    .check-item input { width: auto; margin: 0; }
+
+    /* Warning box */
+    .warning-box {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 1rem;
+      color: #991b1b;
+      font-size: 0.88rem;
+    }
+    body.dark .warning-box { background: #7f1d1d; border-color: #991b1b; color: #fecaca; }
+    .warning-box.show { display: block; }
+
+    /* Photo */
+    .photo-preview {
+      display: none;
+      margin-bottom: 0.9rem;
+      position: relative;
+    }
+    .photo-preview img {
+      max-width: 100%;
+      max-height: 180px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .photo-preview .remove-photo {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: rgba(0,0,0,0.6);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .thumb {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-top: 0.4rem;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .draft-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+      display: none;
+    }
+    .draft-hint.show { display: block; }
+
+    .form-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin-top: 0.3rem;
+    }
+
+    /* Modal for photo view */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal.show { display: flex; }
+    .modal img { max-width: 100%; max-height: 90vh; border-radius: 8px; }
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      background: white;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    /* Print */
+    @media print {
+      body * { visibility: hidden; }
+      #printReport, #printReport * { visibility: visible; }
+      #printReport {
+        position: absolute;
+        left: 0; top: 0;
+        width: 100%;
+        background: white;
+        padding: 16px;
+        color: #000;
+      }
+      .no-print { display: none !important; }
+    }
+    #printReport { display: none; }
+    .print-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 10px; }
+    .print-table th, .print-table td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: right; }
+    .print-table th { background: #f1f5f9; font-weight: 700; }
+    .print-header { text-align: center; margin-bottom: 12px; border-bottom: 2px solid #0d9488; padding-bottom: 8px; }
+    .print-header h1 { font-size: 17px; color: #0f766e; margin-bottom: 3px; }
+    .print-meta { font-size: 11px; color: #64748b; }
+    .print-summary { display: flex; gap: 12px; justify-content: center; margin: 10px 0; font-size: 12px; flex-wrap: wrap; }
+    .print-summary span { background: #f0fdfa; padding: 3px 10px; border-radius: 5px; border: 1px solid #ccfbf1; }
+  </style>
+</head>
+<body>
+  <header class="no-print">
+    <div style="width:36px"></div>
+    <div class="title-wrap">
+      <h1>📋 ثبت حوادث ورزشی</h1>
+      <p>نسخه حرفه‌ای آفلاین</p>
+    </div>
+    <button class="theme-btn" id="themeBtn" title="حالت تاریک/روشن">🌙</button>
+  </header>
+
+  <div class="container no-print">
+    <div id="installBanner" class="install-banner">
+      <p>این برنامه را روی صفحه اصلی گوشی نصب کنید.</p>
+      <button class="btn btn-primary btn-sm" id="installBtn">نصب</button>
+    </div>
+
+    <!-- PAGE: ثبت / ویرایش -->
+    <div id="page-form" class="page active">
+      <div class="card">
+        <h2 id="formTitle">➕ ثبت حادثه جدید</h2>
+        <p class="draft-hint" id="draftHint">پیش‌نویس ذخیره شده وجود دارد</p>
+
+        <div class="warning-box" id="dangerWarning">
+          ⚠️ <strong>هشدار:</strong> این نوع آسیب می‌تواند جدی باشد. توصیه می‌شود فرد توسط پزشک معاینه شود و پروتکل ضربه مغزی / آسیب شدید رعایت گردد.
+        </div>
+
+        <form id="incidentForm">
+          <input type="hidden" id="editId">
+
+          <div class="row">
+            <div>
+              <label for="datetime">تاریخ و زمان حادثه *</label>
+              <input type="datetime-local" id="datetime" required>
+            </div>
+            <div>
+              <label for="eventType">نوع رویداد *</label>
+              <select id="eventType" required>
+                <option value="">انتخاب کنید</option>
+                <option value="تمرین">تمرین</option>
+                <option value="مسابقه">مسابقه</option>
+                <option value="دوستانه">دوستانه</option>
+                <option value="اردو">اردو</option>
+                <option value="سایر">سایر</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="sport">نوع ورزش *</label>
+              <select id="sport" required>
+                <option value="">انتخاب کنید</option>
+                <option value="فوتبال">فوتبال</option>
+                <option value="والیبال">والیبال</option>
+                <option value="بسکتبال">بسکتبال</option>
+                <option value="کشتی">کشتی</option>
+                <option value="شنا">شنا</option>
+                <option value="دوومیدانی">دوومیدانی</option>
+                <option value="تنیس">تنیس</option>
+                <option value="بدمینتون">بدمینتون</option>
+                <option value="ژیمناستیک">ژیمناستیک</option>
+                <option value="سایر">سایر</option>
+              </select>
+            </div>
+            <div>
+              <label for="club">باشگاه / تیم</label>
+              <input type="text" id="club" placeholder="نام باشگاه یا تیم">
+            </div>
+          </div>
+
+          <label for="location">مکان / محل برگزاری *</label>
+          <input type="text" id="location" placeholder="مثال: زمین شماره ۲، سالن ورزشی دانشگاه" required>
+
+          <div class="row">
+            <div>
+              <label for="personName">نام فرد آسیب‌دیده *</label>
+              <input type="text" id="personName" placeholder="نام و نام خانوادگی" required>
+            </div>
+            <div>
+              <label for="age">سن</label>
+              <input type="number" id="age" min="1" max="100" placeholder="سال">
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="gender">جنسیت</label>
+              <select id="gender">
+                <option value="">انتخاب کنید</option>
+                <option value="مرد">مرد</option>
+                <option value="زن">زن</option>
+                <option value="نامشخص">نامشخص</option>
+              </select>
+            </div>
+            <div>
+              <label for="severity">شدت حادثه *</label>
+              <select id="severity" required>
+                <option value="">انتخاب کنید</option>
+                <option value="جزئی">جزئی</option>
+                <option value="متوسط">متوسط</option>
+                <option value="شدید">شدید</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="injuryType">نوع آسیب / حادثه</label>
+          <select id="injuryType">
+            <option value="">انتخاب کنید (اختیاری)</option>
+            <option value="پیچ‌خوردگی / رگ به رگ شدن">پیچ‌خوردگی / رگ به رگ شدن</option>
+            <option value="شکستگی">شکستگی</option>
+            <option value="ضربه به سر / ضربه مغزی">ضربه به سر / ضربه مغزی</option>
+            <option value="بریدگی / زخم">بریدگی / زخم</option>
+            <option value="کشیدگی عضله">کشیدگی عضله</option>
+            <option value="دررفتگی">دررفتگی</option>
+            <option value="کبودی / تورم">کبودی / تورم</option>
+            <option value="سقوط">سقوط</option>
+            <option value="برخورد">برخورد</option>
+            <option value="سایر">سایر</option>
+          </select>
+
+          <label for="followUp">وضعیت پیگیری</label>
+          <select id="followUp">
+            <option value="ثبت اولیه">ثبت اولیه</option>
+            <option value="در حال بهبود">در حال بهبود</option>
+            <option value="بهبود یافته">بهبود یافته</option>
+            <option value="ارجاع به پزشک">ارجاع به پزشک</option>
+            <option value="بیمارستانی">بیمارستانی</option>
+            <option value="بسته شده">بسته شده</option>
+          </select>
+
+          <label for="description">شرح حادثه *</label>
+          <textarea id="description" placeholder="چه اتفاقی افتاد؟ فرد چه کاری انجام می‌داد؟ شرایط زمین و هوا چگونه بود؟" required></textarea>
+
+          <label for="actionsTaken">اقدامات انجام‌شده (کمک‌های اولیه و ...)</label>
+          <textarea id="actionsTaken" placeholder="مثال: یخ گذاشته شد، باندپیچی، تماس با اورژانس..."></textarea>
+
+          <!-- First Aid Checklist -->
+          <div class="checklist" id="firstAidBox">
+            <h3 onclick="this.parentElement.classList.toggle('open')">
+              ✅ چک‌لیست کمک‌های اولیه
+              <span style="font-size:0.8rem;opacity:0.7">کلیک برای باز/بسته</span>
+            </h3>
+            <div class="checklist-items">
+              <label class="check-item"><input type="checkbox" name="fa" value="بررسی هوشیاری"> بررسی هوشیاری و تنفس</label>
+              <label class="check-item"><input type="checkbox" name="fa" value="محافظت از ستون فقرات"> محافظت از گردن و ستون فقرات</label>
+              <label class="check-item"><input type="checkbox" name="fa" value="کنترل خونریزی"> کنترل خونریزی</label>
+              <label class="check-item"><input type="checkbox" name="fa" value="یخ و فشار"> یخ و فشار موضعی</label>
+              <label class="check-item"><input type="checkbox" name="fa" value="بی‌حرکت‌سازی"> بی‌حرکت‌سازی عضو آسیب‌دیده</label>
+              <label class="check-item"><input type="checkbox" name="fa" value="تماس اورژانس"> تماس با اورژانس / پزشک</label>
+              <label class="check-item"><input type="checkbox" name="fa" value="اطلاع به خانواده"> اطلاع به خانواده / مربی</label>
+              <label class="check-item"><input type="checkbox" name="fa" value="ثبت علائم حیاتی"> ثبت علائم حیاتی (در صورت امکان)</label>
+            </div>
+          </div>
+
+          <label for="photo">عکس از صحنه / آسیب (اختیاری)</label>
+          <input type="file" id="photo" accept="image/*" capture="environment">
+          <div class="photo-preview" id="photoPreview">
+            <img id="photoImg" alt="پیش‌نمایش">
+            <button type="button" class="remove-photo" id="removePhoto">×</button>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="reporter">نام گزارش‌دهنده *</label>
+              <input type="text" id="reporter" placeholder="نام شما" required>
+            </div>
+            <div>
+              <label for="role">نقش گزارش‌دهنده</label>
+              <select id="role">
+                <option value="">انتخاب کنید</option>
+                <option value="مربی">مربی</option>
+                <option value="کمک‌مربی">کمک‌مربی</option>
+                <option value="داور">داور</option>
+                <option value="پزشک / فیزیوتراپ">پزشک / فیزیوتراپ</option>
+                <option value="مسئول سالن">مسئول سالن</option>
+                <option value="بازیکن">بازیکن</option>
+                <option value="سایر">سایر</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="submitBtn">ذخیره حادثه</button>
+            <button type="button" class="btn btn-outline" id="cancelEditBtn" style="display:none;">انصراف از ویرایش</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- PAGE: لیست -->
+    <div id="page-list" class="page">
+      <div class="card">
+        <h2>
+          📁 لیست حوادث
+          <span class="count-badge" id="countBadge">0</span>
+        </h2>
+
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="جستجو: نام، ورزش، مکان، شرح...">
+        </div>
+
+        <div class="filter-row">
+          <select id="filterSeverity">
+            <option value="">همه شدت‌ها</option>
+            <option value="جزئی">جزئی</option>
+            <option value="متوسط">متوسط</option>
+            <option value="شدید">شدید</option>
+          </select>
+          <select id="filterSport">
+            <option value="">همه ورزش‌ها</option>
+            <option value="فوتبال">فوتبال</option>
+            <option value="والیبال">والیبال</option>
+            <option value="بسکتبال">بسکتبال</option>
+            <option value="کشتی">کشتی</option>
+            <option value="شنا">شنا</option>
+            <option value="دوومیدانی">دوومیدانی</option>
+            <option value="تنیس">تنیس</option>
+            <option value="بدمینتون">بدمینتون</option>
+            <option value="ژیمناستیک">ژیمناستیک</option>
+            <option value="سایر">سایر</option>
+          </select>
+        </div>
+        <div class="filter-row">
+          <select id="filterEvent">
+            <option value="">همه رویدادها</option>
+            <option value="تمرین">تمرین</option>
+            <option value="مسابقه">مسابقه</option>
+            <option value="دوستانه">دوستانه</option>
+            <option value="اردو">اردو</option>
+            <option value="سایر">سایر</option>
+          </select>
+          <select id="filterFollow">
+            <option value="">همه وضعیت‌ها</option>
+            <option value="ثبت اولیه">ثبت اولیه</option>
+            <option value="در حال بهبود">در حال بهبود</option>
+            <option value="بهبود یافته">بهبود یافته</option>
+            <option value="ارجاع به پزشک">ارجاع به پزشک</option>
+            <option value="بیمارستانی">بیمارستانی</option>
+            <option value="بسته شده">بسته شده</option>
+          </select>
+        </div>
+
+        <ul class="record-list" id="recordList">
+          <li class="empty" id="emptyState">هنوز حادثه‌ای ثبت نشده است.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- PAGE: گزارش‌ها -->
+    <div id="page-reports" class="page">
+      <div class="card">
+        <h2>📊 داشبورد آماری</h2>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="num" id="statTotal">0</div>
+            <div class="label">کل حوادث</div>
+          </div>
+          <div class="stat-card danger">
+            <div class="num" id="statHigh">0</div>
+            <div class="label">شدید</div>
+          </div>
+          <div class="stat-card warning">
+            <div class="num" id="statMed">0</div>
+            <div class="label">متوسط</div>
+          </div>
+          <div class="stat-card info">
+            <div class="num" id="statLow">0</div>
+            <div class="label">جزئی</div>
+          </div>
+        </div>
+
+        <div class="filter-row" style="margin-bottom:0.9rem;">
+          <div>
+            <label style="font-size:0.78rem;margin-bottom:0.2rem;">از تاریخ</label>
+            <input type="date" id="reportFrom">
+          </div>
+          <div>
+            <label style="font-size:0.78rem;margin-bottom:0.2rem;">تا تاریخ</label>
+            <input type="date" id="reportTo">
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="applyDateFilter" style="width:100%;margin-bottom:1rem;">اعمال فیلتر تاریخ</button>
+
+        <div class="chart-section">
+          <h3>بر اساس شدت حادثه</h3>
+          <div id="severityChart"></div>
+        </div>
+        <div class="chart-section">
+          <h3>بر اساس نوع ورزش</h3>
+          <div id="sportChart"></div>
+        </div>
+        <div class="chart-section">
+          <h3>بر اساس نوع آسیب</h3>
+          <div id="injuryChart"></div>
+        </div>
+        <div class="chart-section">
+          <h3>بر اساس نوع رویداد</h3>
+          <div id="eventChart"></div>
+        </div>
+
+        <div class="report-actions">
+          <button class="btn btn-primary" id="exportCsvBtn">📥 خروجی CSV</button>
+          <button class="btn btn-info" id="printReportBtn">🖨️ گزارش PDF</button>
+        </div>
+        <button class="btn btn-danger" id="clearBtn" style="margin-top:0.55rem;">🗑️ پاک کردن همه داده‌ها</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <div class="bottom-bar no-print">
+    <button class="nav-btn active" data-page="form">
+      <span class="icon">➕</span> ثبت
+    </button>
+    <button class="nav-btn" data-page="list">
+      <span class="icon">📁</span> لیست
+    </button>
+    <button class="nav-btn" data-page="reports">
+      <span class="icon">📊</span> گزارش‌ها
+    </button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Photo Modal -->
+  <div class="modal" id="photoModal">
+    <button class="modal-close" id="closeModal">×</button>
+    <img id="modalImg" alt="عکس">
+  </div>
+
+  <!-- Print Report -->
+  <div id="printReport">
+    <div class="print-header">
+      <h1>گزارش حوادث ورزشی</h1>
+      <div class="print-meta" id="printMeta"></div>
+    </div>
+    <div class="print-summary" id="printSummary"></div>
+    <table class="print-table">
+      <thead>
+        <tr>
+          <th>ردیف</th>
+          <th>تاریخ</th>
+          <th>رویداد</th>
+          <th>ورزش</th>
+          <th>فرد</th>
+          <th>شدت</th>
+          <th>آسیب</th>
+          <th>وضعیت</th>
+          <th>مکان</th>
+        </tr>
+      </thead>
+      <tbody id="printBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'sports_incidents_v2';
+    const DRAFT_KEY = 'sports_incident_draft';
+    const THEME_KEY = 'sports_theme';
+
+    let incidents = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let deferredPrompt = null;
+    let filteredForReport = [];
+    let currentPhotoBase64 = '';
+    let isEditing = false;
+
+    // ===== Theme =====
+    function applyTheme(theme) {
+      if (theme === 'dark') {
+        document.body.classList.add('dark');
+        document.getElementById('themeBtn').textContent = '☀️';
+        document.querySelector('meta[name="theme-color"]').content = '#0f766e';
+      } else {
+        document.body.classList.remove('dark');
+        document.getElementById('themeBtn').textContent = '🌙';
+        document.querySelector('meta[name="theme-color"]').content = '#0d9488';
+      }
+      localStorage.setItem(THEME_KEY, theme);
+    }
+    applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const next = document.body.classList.contains('dark') ? 'light' : 'dark';
+      applyTheme(next);
+    });
+
+    // ===== Defaults =====
+    document.getElementById('datetime').value = new Date().toISOString().slice(0, 16);
+
+    // ===== Navigation =====
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const page = btn.dataset.page;
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById('page-' + page).classList.add('active');
+        if (page === 'list') renderList();
+        if (page === 'reports') renderReports();
+        if (page === 'form' && !isEditing) loadDraftHint();
+      });
+    });
+
+    // ===== Install =====
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBanner').classList.add('show');
+    });
+    document.getElementById('installBtn').addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') document.getElementById('installBanner').classList.remove('show');
+      deferredPrompt = null;
+    });
+
+    // ===== Danger Warning =====
+    function checkDanger() {
+      const injury = document.getElementById('injuryType').value;
+      const severity = document.getElementById('severity').value;
+      const dangerous = injury.includes('سر') || injury.includes('مغزی') || severity === 'شدید' || injury === 'شکستگی' || injury === 'دررفتگی';
+      document.getElementById('dangerWarning').classList.toggle('show', dangerous);
+    }
+    document.getElementById('injuryType').addEventListener('change', checkDanger);
+    document.getElementById('severity').addEventListener('change', checkDanger);
+
+    // ===== Photo =====
+    document.getElementById('photo').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 1.5 * 1024 * 1024) {
+        showToast('حجم عکس نباید بیشتر از ۱.۵ مگابایت باشد');
+        e.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        currentPhotoBase64 = ev.target.result;
+        document.getElementById('photoImg').src = currentPhotoBase64;
+        document.getElementById('photoPreview').style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('removePhoto').addEventListener('click', () => {
+      currentPhotoBase64 = '';
+      document.getElementById('photo').value = '';
+      document.getElementById('photoPreview').style.display = 'none';
+    });
+
+    // ===== Draft Auto-save =====
+    const formFields = ['datetime','eventType','sport','club','location','personName','age','gender','severity','injuryType','followUp','description','actionsTaken','reporter','role'];
+    
+    function saveDraft() {
+      if (isEditing) return;
+      const draft = {};
+      formFields.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) draft[id] = el.value;
+      });
+      draft.photo = currentPhotoBase64;
+      draft.firstAid = Array.from(document.querySelectorAll('input[name="fa"]:checked')).map(c => c.value);
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    }
+
+    function loadDraft() {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return false;
+      try {
+        const draft = JSON.parse(raw);
+        formFields.forEach(id => {
+          if (draft[id] !== undefined && document.getElementById(id)) {
+            document.getElementById(id).value = draft[id];
+          }
+        });
+        if (draft.photo) {
+          currentPhotoBase64 = draft.photo;
+          document.getElementById('photoImg').src = draft.photo;
+          document.getElementById('photoPreview').style.display = 'block';
+        }
+        if (draft.firstAid) {
+          document.querySelectorAll('input[name="fa"]').forEach(c => {
+            c.checked = draft.firstAid.includes(c.value);
+          });
+        }
+        checkDanger();
+        return true;
+      } catch { return false; }
+    }
+
+    function clearDraft() {
+      localStorage.removeItem(DRAFT_KEY);
+      document.getElementById('draftHint').classList.remove('show');
+    }
+
+    function loadDraftHint() {
+      const has = !!localStorage.getItem(DRAFT_KEY);
+      document.getElementById('draftHint').classList.toggle('show', has);
+    }
+
+    // Auto-save on input
+    formFields.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('change', saveDraft);
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) {
+        el.addEventListener('input', debounce(saveDraft, 800));
+      }
+    });
+    document.querySelectorAll('input[name="fa"]').forEach(c => c.addEventListener('change', saveDraft));
+
+    function debounce(fn, ms) {
+      let t;
+      return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
+    }
+
+    // Load draft on start if any
+    if (loadDraft()) {
+      document.getElementById('draftHint').classList.add('show');
+    }
+
+    // ===== Form Submit (Create / Update) =====
+    document.getElementById('incidentForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      // Basic validation
+      const required = ['datetime','eventType','sport','location','personName','severity','description','reporter'];
+      let valid = true;
+      required.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el.value.trim()) {
+          el.classList.add('error');
+          valid = false;
+        } else {
+          el.classList.remove('error');
+        }
+      });
+      if (!valid) {
+        showToast('لطفاً فیلدهای ستاره‌دار را پر کنید');
+        return;
+      }
+
+      const firstAid = Array.from(document.querySelectorAll('input[name="fa"]:checked')).map(c => c.value);
+
+      const incident = {
+        id: isEditing ? Number(document.getElementById('editId').value) : Date.now(),
+        datetime: document.getElementById('datetime').value,
+        eventType: document.getElementById('eventType').value,
+        sport: document.getElementById('sport').value,
+        club: document.getElementById('club').value.trim(),
+        location: document.getElementById('location').value.trim(),
+        personName: document.getElementById('personName').value.trim(),
+        age: document.getElementById('age').value || '',
+        gender: document.getElementById('gender').value,
+        severity: document.getElementById('severity').value,
+        injuryType: document.getElementById('injuryType').value,
+        followUp: document.getElementById('followUp').value,
+        description: document.getElementById('description').value.trim(),
+        actions: document.getElementById('actionsTaken').value.trim(),
+        firstAid,
+        photo: currentPhotoBase64 || '',
+        reporter: document.getElementById('reporter').value.trim(),
+        role: document.getElementById('role').value,
+        createdAt: isEditing
+          ? (incidents.find(i => i.id === Number(document.getElementById('editId').value))?.createdAt || new Date().toISOString())
+          : new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+
+      if (isEditing) {
+        const idx = incidents.findIndex(i => i.id === incident.id);
+        if (idx !== -1) incidents[idx] = incident;
+        showToast('حادثه ویرایش شد ✓');
+      } else {
+        incidents.unshift(incident);
+        showToast('حادثه با موفقیت ثبت شد ✓');
+      }
+
+      save();
+      resetForm();
+      clearDraft();
+      document.querySelector('[data-page="list"]').click();
+    });
+
+    function resetForm() {
+      document.getElementById('incidentForm').reset();
+      document.getElementById('datetime').value = new Date().toISOString().slice(0, 16);
+      document.getElementById('editId').value = '';
+      document.getElementById('formTitle').textContent = '➕ ثبت حادثه جدید';
+      document.getElementById('submitBtn').textContent = 'ذخیره حادثه';
+      document.getElementById('cancelEditBtn').style.display = 'none';
+      currentPhotoBase64 = '';
+      document.getElementById('photoPreview').style.display = 'none';
+      document.getElementById('dangerWarning').classList.remove('show');
+      document.querySelectorAll('input[name="fa"]').forEach(c => c.checked = false);
+      isEditing = false;
+      document.querySelectorAll('.error').forEach(el => el.classList.remove('error'));
+    }
+
+    document.getElementById('cancelEditBtn').addEventListener('click', () => {
+      resetForm();
+      showToast('ویرایش لغو شد');
+    });
+
+    function save() {
+      // Remove large photos from storage if total gets too big? Keep simple for now.
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(incidents));
+      } catch (e) {
+        showToast('حافظه پر است. عکس‌ها را حذف کنید یا موارد قدیمی را پاک کنید.');
+      }
+    }
+
+    // ===== Edit =====
+    function editIncident(id) {
+      const inc = incidents.find(i => i.id === id);
+      if (!inc) return;
+
+      isEditing = true;
+      document.getElementById('editId').value = inc.id;
+      document.getElementById('formTitle').textContent = '✏️ ویرایش حادثه';
+      document.getElementById('submitBtn').textContent = 'ذخیره تغییرات';
+      document.getElementById('cancelEditBtn').style.display = 'block';
+
+      document.getElementById('datetime').value = inc.datetime || '';
+      document.getElementById('eventType').value = inc.eventType || '';
+      document.getElementById('sport').value = inc.sport || '';
+      document.getElementById('club').value = inc.club || '';
+      document.getElementById('location').value = inc.location || '';
+      document.getElementById('personName').value = inc.personName || '';
+      document.getElementById('age').value = inc.age || '';
+      document.getElementById('gender').value = inc.gender || '';
+      document.getElementById('severity').value = inc.severity || '';
+      document.getElementById('injuryType').value = inc.injuryType || '';
+      document.getElementById('followUp').value = inc.followUp || 'ثبت اولیه';
+      document.getElementById('description').value = inc.description || '';
+      document.getElementById('actionsTaken').value = inc.actions || '';
+      document.getElementById('reporter').value = inc.reporter || '';
+      document.getElementById('role').value = inc.role || '';
+
+      document.querySelectorAll('input[name="fa"]').forEach(c => {
+        c.checked = (inc.firstAid || []).includes(c.value);
+      });
+
+      if (inc.photo) {
+        currentPhotoBase64 = inc.photo;
+        document.getElementById('photoImg').src = inc.photo;
+        document.getElementById('photoPreview').style.display = 'block';
+      } else {
+        currentPhotoBase64 = '';
+        document.getElementById('photoPreview').style.display = 'none';
+      }
+
+      checkDanger();
+      document.querySelector('[data-page="form"]').click();
+      window.scrollTo(0, 0);
+    }
+
+    // ===== List + Filters =====
+    function getFilteredList() {
+      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const sev = document.getElementById('filterSeverity')?.value || '';
+      const sport = document.getElementById('filterSport')?.value || '';
+      const event = document.getElementById('filterEvent')?.value || '';
+      const follow = document.getElementById('filterFollow')?.value || '';
+
+      return incidents.filter(i => {
+        if (sev && i.severity !== sev) return false;
+        if (sport && i.sport !== sport) return false;
+        if (event && i.eventType !== event) return false;
+        if (follow && i.followUp !== follow) return false;
+        if (q) {
+          const hay = [i.personName, i.sport, i.location, i.description, i.injuryType, i.reporter, i.club, i.eventType]
+            .join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderList() {
+      const list = document.getElementById('recordList');
+      const empty = document.getElementById('emptyState');
+      const badge = document.getElementById('countBadge');
+      const data = getFilteredList();
+
+      badge.textContent = incidents.length;
+
+      if (data.length === 0) {
+        list.innerHTML = '';
+        list.appendChild(empty);
+        empty.style.display = 'block';
+        empty.textContent = incidents.length === 0 ? 'هنوز حادثه‌ای ثبت نشده است.' : 'موردی با این فیلتر یافت نشد.';
+        return;
+      }
+
+      empty.style.display = 'none';
+      list.innerHTML = data.map(inc => {
+        const severityClass = inc.severity === 'شدید' ? 'badge-high' : (inc.severity === 'متوسط' ? 'badge-med' : 'badge-low');
+        const dateStr = formatDate(inc.datetime);
+        const photoHtml = inc.photo
+          ? `<img class="thumb" src="${inc.photo}" alt="عکس" onclick="viewPhoto('${inc.id}')">`
+          : '';
+        return `
+          <li class="record-item">
+            <div class="item-actions">
+              <button onclick="editIncident(${inc.id})" title="ویرایش">✏️</button>
+              <button class="del" onclick="deleteIncident(${inc.id})" title="حذف">✕</button>
+            </div>
+            <h3>${escapeHtml(inc.personName)} — ${escapeHtml(inc.sport)}</h3>
+            <div class="record-meta">
+              ${dateStr} | ${escapeHtml(inc.eventType || '')} | ${escapeHtml(inc.location)}
+              <span class="badge ${severityClass}">${escapeHtml(inc.severity)}</span>
+              ${inc.injuryType ? `<span class="badge" style="background:#e0f2fe;color:#0369a1">${escapeHtml(inc.injuryType)}</span>` : ''}
+              ${inc.followUp ? `<span class="badge" style="background:#f3e8ff;color:#6b21a8">${escapeHtml(inc.followUp)}</span>` : ''}
+            </div>
+            <div class="record-desc">${escapeHtml(inc.description)}</div>
+            ${photoHtml}
+            <div class="record-meta" style="margin-top:0.4rem">
+              گزارش‌دهنده: ${escapeHtml(inc.reporter)}${inc.role ? ' (' + escapeHtml(inc.role) + ')' : ''}
+              ${inc.club ? ' | باشگاه: ' + escapeHtml(inc.club) : ''}
+            </div>
+          </li>
+        `;
+      }).join('');
+    }
+
+    ['searchInput','filterSeverity','filterSport','filterEvent','filterFollow'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener(id === 'searchInput' ? 'input' : 'change', renderList);
+    });
+
+    function deleteIncident(id) {
+      if (!confirm('آیا از حذف این مورد مطمئن هستید؟')) return;
+      incidents = incidents.filter(i => i.id !== id);
+      save();
+      renderList();
+      showToast('حذف شد');
+    }
+
+    function viewPhoto(id) {
+      const inc = incidents.find(i => i.id === Number(id));
+      if (!inc || !inc.photo) return;
+      document.getElementById('modalImg').src = inc.photo;
+      document.getElementById('photoModal').classList.add('show');
+    }
+    document.getElementById('closeModal').addEventListener('click', () => {
+      document.getElementById('photoModal').classList.remove('show');
+    });
+    document.getElementById('photoModal').addEventListener('click', (e) => {
+      if (e.target.id === 'photoModal') document.getElementById('photoModal').classList.remove('show');
+    });
+
+    // ===== Reports =====
+    function getReportData() {
+      const from = document.getElementById('reportFrom').value;
+      const to = document.getElementById('reportTo').value;
+      return incidents.filter(i => {
+        if (!i.datetime) return true;
+        const d = i.datetime.slice(0, 10);
+        if (from && d < from) return false;
+        if (to && d > to) return false;
+        return true;
+      });
+    }
+
+    function countBy(arr, key) {
+      const map = {};
+      arr.forEach(item => {
+        const k = item[key] || 'نامشخص';
+        map[k] = (map[k] || 0) + 1;
+      });
+      return Object.entries(map).sort((a, b) => b[1] - a[1]);
+    }
+
+    function renderBarChart(containerId, data, colorClassMap = {}) {
+      const el = document.getElementById(containerId);
+      if (!data.length) {
+        el.innerHTML = '<p style="color:var(--muted);font-size:0.88rem;text-align:center;">داده‌ای وجود ندارد</p>';
+        return;
+      }
+      const max = Math.max(...data.map(d => d[1]), 1);
+      el.innerHTML = data.map(([label, value]) => {
+        const pct = Math.round((value / max) * 100);
+        const cls = colorClassMap[label] || '';
+        return `
+          <div class="bar-row">
+            <div class="bar-label" title="${escapeHtml(label)}">${escapeHtml(label)}</div>
+            <div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div>
+            <div class="bar-value">${value}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderReports() {
+      const data = getReportData();
+      filteredForReport = data;
+
+      document.getElementById('statTotal').textContent = data.length;
+      document.getElementById('statHigh').textContent = data.filter(i => i.severity === 'شدید').length;
+      document.getElementById('statMed').textContent = data.filter(i => i.severity === 'متوسط').length;
+      document.getElementById('statLow').textContent = data.filter(i => i.severity === 'جزئی').length;
+
+      const severityOrder = { 'شدید': 0, 'متوسط': 1, 'جزئی': 2 };
+      const sevData = countBy(data, 'severity').sort((a, b) => (severityOrder[a[0]] ?? 9) - (severityOrder[b[0]] ?? 9));
+      renderBarChart('severityChart', sevData, { 'شدید': 'high', 'متوسط': 'med', 'جزئی': 'low' });
+      renderBarChart('sportChart', countBy(data, 'sport'));
+      renderBarChart('injuryChart', countBy(data, 'injuryType').filter(x => x[0] !== 'نامشخص'));
+      renderBarChart('eventChart', countBy(data, 'eventType'));
+    }
+
+    document.getElementById('applyDateFilter').addEventListener('click', () => {
+      renderReports();
+      showToast('فیلتر اعمال شد');
+    });
+
+    // ===== Export CSV =====
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const data = filteredForReport.length ? filteredForReport : incidents;
+      if (data.length === 0) {
+        showToast('هیچ داده‌ای برای خروجی وجود ندارد');
+        return;
+      }
+
+      const headers = [
+        'ردیف','شناسه','تاریخ و زمان','نوع رویداد','نوع ورزش','باشگاه','مکان','نام فرد','سن','جنسیت',
+        'شدت','نوع آسیب','وضعیت پیگیری','شرح حادثه','اقدامات','چک‌لیست کمک‌های اولیه','گزارش‌دهنده','نقش','زمان ثبت'
+      ];
+
+      const rows = data.map((i, idx) => [
+        idx + 1,
+        i.id,
+        i.datetime,
+        i.eventType || '',
+        i.sport,
+        `"${(i.club || '').replace(/"/g, '""')}"`,
+        `"${(i.location || '').replace(/"/g, '""')}"`,
+        `"${(i.personName || '').replace(/"/g, '""')}"`,
+        i.age,
+        i.gender,
+        i.severity,
+        i.injuryType,
+        i.followUp || '',
+        `"${(i.description || '').replace(/"/g, '""')}"`,
+        `"${(i.actions || '').replace(/"/g, '""')}"`,
+        `"${(i.firstAid || []).join(' | ')}"`,
+        `"${(i.reporter || '').replace(/"/g, '""')}"`,
+        i.role,
+        i.createdAt
+      ]);
+
+      const bom = '\uFEFF';
+      const csvContent = bom + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `گزارش_حوادث_ورزشی_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('فایل CSV دانلود شد ✓');
+    });
+
+    // ===== Print / PDF =====
+    document.getElementById('printReportBtn').addEventListener('click', () => {
+      const data = filteredForReport.length ? filteredForReport : incidents;
+      if (data.length === 0) {
+        showToast('هیچ داده‌ای برای گزارش وجود ندارد');
+        return;
+      }
+
+      const high = data.filter(i => i.severity === 'شدید').length;
+      const med = data.filter(i => i.severity === 'متوسط').length;
+      const low = data.filter(i => i.severity === 'جزئی').length;
+      const from = document.getElementById('reportFrom').value;
+      const to = document.getElementById('reportTo').value;
+      let period = 'همه زمان‌ها';
+      if (from || to) period = (from || '...') + ' تا ' + (to || '...');
+
+      document.getElementById('printMeta').textContent =
+        `تاریخ تهیه: ${new Date().toLocaleString('fa-IR')} | بازه: ${period} | تعداد: ${data.length} مورد`;
+
+      document.getElementById('printSummary').innerHTML = `
+        <span>کل: <strong>${data.length}</strong></span>
+        <span>شدید: <strong>${high}</strong></span>
+        <span>متوسط: <strong>${med}</strong></span>
+        <span>جزئی: <strong>${low}</strong></span>
+      `;
+
+      document.getElementById('printBody').innerHTML = data.map((i, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${formatDate(i.datetime)}</td>
+          <td>${escapeHtml(i.eventType || '-')}</td>
+          <td>${escapeHtml(i.sport)}</td>
+          <td>${escapeHtml(i.personName)}</td>
+          <td>${escapeHtml(i.severity)}</td>
+          <td>${escapeHtml(i.injuryType || '-')}</td>
+          <td>${escapeHtml(i.followUp || '-')}</td>
+          <td>${escapeHtml(i.location)}</td>
+        </tr>
+      `).join('');
+
+      const printEl = document.getElementById('printReport');
+      printEl.style.display = 'block';
+      window.print();
+      setTimeout(() => { printEl.style.display = 'none'; }, 600);
+    });
+
+    // ===== Clear All =====
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      if (incidents.length === 0) return;
+      if (!confirm('همه حوادث پاک شوند؟ این عمل قابل بازگشت نیست.')) return;
+      incidents = [];
+      save();
+      clearDraft();
+      renderList();
+      renderReports();
+      showToast('همه موارد پاک شد');
+    });
+
+    // ===== Helpers =====
+    function formatDate(dt) {
+      if (!dt) return '';
+      try {
+        return new Date(dt).toLocaleString('fa-IR', { dateStyle: 'medium', timeStyle: 'short' });
+      } catch { return dt; }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    // Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js')
+        .then(() => console.log('SW registered'))
+        .catch(err => console.log('SW failed', err));
+    }
+
+    // Initial
+    renderList();
+  </script>
+</body>
+</html>
