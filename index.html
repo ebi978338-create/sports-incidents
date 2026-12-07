@@ -583,9 +583,9 @@
   </header>
 
   <div class="container no-print">
-    <div id="installBanner" class="install-banner">
-      <p>این برنامه را روی صفحه اصلی گوشی نصب کنید.</p>
-      <button class="btn btn-primary btn-sm" id="installBtn">نصب</button>
+    <div id="installBanner" class="install-banner show">
+      <p>برای دسترسی سریع، برنامه را روی گوشی نصب کنید.</p>
+      <button class="btn btn-primary btn-sm" id="installBtn" type="button">⬇ نصب برنامه</button>
     </div>
 
     <!-- PAGE: ثبت / ویرایش -->
@@ -604,7 +604,8 @@
           <div class="row">
             <div>
               <label for="datetime">تاریخ و زمان حادثه *</label>
-              <input type="datetime-local" id="datetime" required>
+              <input type="text" id="datetime" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۱۶ ۱۴:۳۰" autocomplete="off" required>
+              <small style="display:block;color:var(--muted);margin-top:4px">فرمت: سال/ماه/روز ساعت:دقیقه (شمسی)</small>
             </div>
             <div>
               <label for="eventType">نوع رویداد *</label>
@@ -708,21 +709,36 @@
           <label for="actionsTaken">اقدامات انجام‌شده (کمک‌های اولیه و ...)</label>
           <textarea id="actionsTaken" placeholder="مثال: یخ گذاشته شد، باندپیچی، تماس با اورژانس..."></textarea>
 
-          <!-- First Aid Checklist -->
+          <!-- Football First Aid Checklist -->
           <div class="checklist" id="firstAidBox">
             <h3 onclick="this.parentElement.classList.toggle('open')">
-              ✅ چک‌لیست کمک‌های اولیه
-              <span style="font-size:0.8rem;opacity:0.7">کلیک برای باز/بسته</span>
+              ⚽ چک‌لیست کمک‌های اولیه فوتبال
+              <span style="font-size:0.8rem;opacity:0.7">برای باز/بسته کردن لمس کنید</span>
             </h3>
             <div class="checklist-items">
-              <label class="check-item"><input type="checkbox" name="fa" value="بررسی هوشیاری"> بررسی هوشیاری و تنفس</label>
-              <label class="check-item"><input type="checkbox" name="fa" value="محافظت از ستون فقرات"> محافظت از گردن و ستون فقرات</label>
-              <label class="check-item"><input type="checkbox" name="fa" value="کنترل خونریزی"> کنترل خونریزی</label>
-              <label class="check-item"><input type="checkbox" name="fa" value="یخ و فشار"> یخ و فشار موضعی</label>
-              <label class="check-item"><input type="checkbox" name="fa" value="بی‌حرکت‌سازی"> بی‌حرکت‌سازی عضو آسیب‌دیده</label>
-              <label class="check-item"><input type="checkbox" name="fa" value="تماس اورژانس"> تماس با اورژانس / پزشک</label>
-              <label class="check-item"><input type="checkbox" name="fa" value="اطلاع به خانواده"> اطلاع به خانواده / مربی</label>
-              <label class="check-item"><input type="checkbox" name="fa" value="ثبت علائم حیاتی"> ثبت علائم حیاتی (در صورت امکان)</label>
+              <p style="font-weight:700;color:var(--primary);margin:8px 0 4px">ارزیابی اولیه و ایمنی</p>
+              <label class="check-item"><input type="checkbox" name="fa" value="ایمن‌سازی محل و توقف بازی"> توقف بازی و ایمن‌سازی محل حادثه</label>
+              <label class="check-item"><input type="checkbox" name="fa" value="بررسی پاسخ‌دهی و تنفس طبیعی"> بررسی پاسخ‌دهی و تنفس طبیعی مصدوم</label>
+              <label class="check-item"><input type="checkbox" name="fa" value="تماس با اورژانس"> تماس با اورژانس در وضعیت جدی (۱۱۵ در ایران)</label>
+              <label class="check-item"><input type="checkbox" name="fa" value="عدم جابه‌جایی در احتمال آسیب گردن یا ستون فقرات"> در احتمال آسیب گردن/ستون فقرات، عدم جابه‌جایی غیرضروری</label>
+              <label class="check-item"><input type="checkbox" name="fa" value="ثبت زمان و علائم"> ثبت زمان حادثه، علائم و تغییرات وضعیت</label>
+
+              <p style="font-weight:700;color:var(--primary);margin:10px 0 4px">آسیب‌های شایع فوتبال</p>
+              <label class="check-item"><input type="checkbox" name="fa" value="پیچ‌خوردگی مچ پا یا زانو؛ محافظت و ارزیابی"> پیچ‌خوردگی مچ پا/زانو: توقف فعالیت و محافظت از عضو</label>
+              <label class="check-item"><input type="checkbox" name="fa" value="سرما درمانی با پوشش و بدون تماس مستقیم یخ"> کمپرس سردِ پوشیده، کوتاه‌مدت و بدون تماس مستقیم یخ با پوست</label>
+              <label class="check-item"><input type="checkbox" name="fa" value="احتمال شکستگی یا دررفتگی؛ بی‌حرکت‌سازی در وضعیت موجود"> احتمال شکستگی/دررفتگی: بی‌حرکت نگه‌داشتن در وضعیت موجود</label>
+              <label class="check-item"><input type="checkbox" name="fa" value="کنترل خونریزی با فشار مستقیم و پانسمان"> زخم و خونریزی: فشار مستقیم و پانسمان تمیز</label>
+              <label class="check-item"><input type="checkbox" name="fa" value="ضربه سر؛ بررسی علائم ضربه مغزی و خروج از بازی"> ضربه سر: بررسی علائم ضربه مغزی و خروج از بازی</label>
+              <label class="check-item"><input type="checkbox" name="fa" value="خون‌دماغ؛ نشاندن و خم کردن سر به جلو"> خون‌دماغ: نشاندن مصدوم و خم کردن سر به جلو</label>
+              <label class="check-item"><input type="checkbox" name="fa" value="گرفتگی عضله؛ توقف فعالیت و ارزیابی علت"> گرفتگی عضله: توقف فعالیت و ارزیابی علت</label>
+              <label class="check-item"><input type="checkbox" name="fa" value="گرمازدگی؛ انتقال به سایه و خنک‌سازی"> گرمازدگی: انتقال به سایه و شروع خنک‌سازی</label>
+
+              <p style="font-weight:700;color:var(--primary);margin:10px 0 4px">پیگیری و تحویل</p>
+              <label class="check-item"><input type="checkbox" name="fa" value="عدم بازگشت به بازی تا ارزیابی مناسب"> عدم بازگشت به بازی در صورت درد، سرگیجه یا علائم مشکوک</label>
+              <label class="check-item"><input type="checkbox" name="fa" value="اطلاع به والدین یا سرپرست"> اطلاع به والدین/سرپرست و مسئول تیم</label>
+              <label class="check-item"><input type="checkbox" name="fa" value="تحویل اطلاعات به کادر درمان"> تحویل اطلاعات حادثه و اقدامات به کادر درمان</label>
+              <label class="check-item"><input type="checkbox" name="fa" value="ثبت اقدامات و زمان تماس"> ثبت اقدامات انجام‌شده و زمان تماس با اورژانس</label>
+              <p style="font-size:0.78rem;color:var(--muted);margin-top:10px">این چک‌لیست ابزار ثبت اقدامات است، نه دستورالعمل تشخیص یا درمان. در بیهوشی، تنفس غیرطبیعی، تشنج، خونریزی شدید، بدشکلی عضو، درد شدید گردن یا علائم ضربه مغزی فوراً کمک تخصصی بگیرید. در فرد بیهوش یا دارای تنفس غیرطبیعی، طبق آموزش معتبر CPR/AED عمل کنید.</p>
             </div>
           </div>
 
@@ -958,8 +974,65 @@
       applyTheme(next);
     });
 
+    // ===== Persian (Jalali) date input helpers =====
+    function toEnglishDigits(value) {
+      return String(value).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+                          .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    }
+
+    function localDateTimeToIsoInput(date) {
+      const pad = n => String(n).padStart(2, '0');
+      return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function formatIsoAsJalali(value) {
+      if (!value) return '';
+      const m = String(value).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+      if (!m) return value;
+      const [, y, mo, d, hh, mm] = m;
+      const utcDate = new Date(Date.UTC(+y, +mo-1, +d));
+      const parts = new Intl.DateTimeFormat('en-US-u-ca-persian', {
+        year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'UTC'
+      }).formatToParts(utcDate);
+      const part = type => parts.find(p => p.type === type)?.value || '';
+      return `${part('year')}/${part('month')}/${part('day')} ${hh}:${mm}`;
+    }
+
+    function parseJalaliDateTime(value) {
+      const normalized = toEnglishDigits(value).trim().replace(/[-.]/g, '/');
+      const m = normalized.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?$/);
+      if (!m) return null;
+      const jy = +m[1], jm = +m[2], jd = +m[3];
+      const hour = +(m[4] || 0), minute = +(m[5] || 0);
+      if (jm < 1 || jm > 12 || jd < 1 || jd > 31 || hour > 23 || minute > 59) return null;
+
+      // Find the Gregorian day whose Intl Persian-calendar parts match the entered Jalali date.
+      const daysBeforeMonth = jm <= 7 ? (jm - 1) * 31 : (6 * 31) + (jm - 7) * 30;
+      const approximateDay = Date.UTC(jy + 621, 2, 21) + (daysBeforeMonth + jd - 1) * 86400000;
+      for (let offset = -2; offset <= 2; offset++) {
+        const candidate = new Date(approximateDay + offset * 86400000);
+        const parts = new Intl.DateTimeFormat('en-US-u-ca-persian', {
+          year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'UTC'
+        }).formatToParts(candidate);
+        const get = type => +(parts.find(p => p.type === type)?.value || 0);
+        if (get('year') === jy && get('month') === jm && get('day') === jd) {
+          const pad = n => String(n).padStart(2, '0');
+          return `${candidate.getUTCFullYear()}-${pad(candidate.getUTCMonth()+1)}-${pad(candidate.getUTCDate())}T${pad(hour)}:${pad(minute)}`;
+        }
+      }
+      return null;
+    }
+
+    function setCurrentJalaliDateTime() {
+      document.getElementById('datetime').value = formatIsoAsJalali(localDateTimeToIsoInput(new Date()));
+    }
+
     // ===== Defaults =====
-    document.getElementById('datetime').value = new Date().toISOString().slice(0, 16);
+    setCurrentJalaliDateTime();
+    document.getElementById('datetime').addEventListener('blur', e => {
+      const parsed = parseJalaliDateTime(e.target.value);
+      if (parsed) e.target.value = formatIsoAsJalali(parsed);
+    });
 
     // ===== Navigation =====
     document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -976,17 +1049,36 @@
     });
 
     // ===== Install =====
+    const installButton = document.getElementById('installBtn');
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
       document.getElementById('installBanner').classList.add('show');
+      installButton.textContent = '⬇ نصب برنامه';
     });
-    document.getElementById('installBtn').addEventListener('click', async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === 'accepted') document.getElementById('installBanner').classList.remove('show');
-      deferredPrompt = null;
+    installButton.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          document.getElementById('installBanner').classList.remove('show');
+          showToast('درخواست نصب ثبت شد');
+        }
+        deferredPrompt = null;
+        return;
+      }
+
+      if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+        showToast('برنامه هم‌اکنون روی دستگاه نصب است');
+      } else if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
+        showToast('برای نصب: دکمه Share مرورگر و سپس Add to Home Screen را بزنید');
+      } else {
+        showToast('از منوی مرورگر گزینه Install app یا Add to Home screen را انتخاب کنید');
+      }
+    });
+    window.addEventListener('appinstalled', () => {
+      document.getElementById('installBanner').classList.remove('show');
+      showToast('برنامه با موفقیت نصب شد');
     });
 
     // ===== Danger Warning =====
@@ -1114,11 +1206,18 @@
         return;
       }
 
+      const parsedIncidentDate = parseJalaliDateTime(document.getElementById('datetime').value);
+      if (!parsedIncidentDate) {
+        document.getElementById('datetime').classList.add('error');
+        showToast('تاریخ شمسی را به شکل ۱۴۰۵/۰۹/۱۶ ۱۴:۳۰ وارد کنید');
+        return;
+      }
+      document.getElementById('datetime').classList.remove('error');
       const firstAid = Array.from(document.querySelectorAll('input[name="fa"]:checked')).map(c => c.value);
 
       const incident = {
         id: isEditing ? Number(document.getElementById('editId').value) : Date.now(),
-        datetime: document.getElementById('datetime').value,
+        datetime: parsedIncidentDate,
         eventType: document.getElementById('eventType').value,
         sport: document.getElementById('sport').value,
         club: document.getElementById('club').value.trim(),
@@ -1158,7 +1257,7 @@
 
     function resetForm() {
       document.getElementById('incidentForm').reset();
-      document.getElementById('datetime').value = new Date().toISOString().slice(0, 16);
+      setCurrentJalaliDateTime();
       document.getElementById('editId').value = '';
       document.getElementById('formTitle').textContent = '➕ ثبت حادثه جدید';
       document.getElementById('submitBtn').textContent = 'ذخیره حادثه';
@@ -1196,7 +1295,7 @@
       document.getElementById('submitBtn').textContent = 'ذخیره تغییرات';
       document.getElementById('cancelEditBtn').style.display = 'block';
 
-      document.getElementById('datetime').value = inc.datetime || '';
+      document.getElementById('datetime').value = formatIsoAsJalali(inc.datetime || '');
       document.getElementById('eventType').value = inc.eventType || '';
       document.getElementById('sport').value = inc.sport || '';
       document.getElementById('club').value = inc.club || '';
