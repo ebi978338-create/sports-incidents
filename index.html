@@ -1,1 +1,149 @@
-TEMP
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#C8102E">
+  <title>ثبت حوادث ورزشی</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="manifest" href="manifest.json">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Vazirmatn', system-ui, sans-serif;
+      background: #f8f5f5;
+      color: #1a1a1a;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .wrap { width: 100%; max-width: 400px; text-align: center; }
+    .logo {
+      width: 72px; height: 72px;
+      background: linear-gradient(135deg, #C8102E, #9B0C23);
+      border-radius: 18px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 2rem; color: white;
+      box-shadow: 0 8px 24px rgba(200,16,46,0.35);
+      margin-bottom: 1rem;
+    }
+    h1 { font-size: 1.35rem; font-weight: 800; color: #9B0C23; margin-bottom: 0.25rem; }
+    .sub { color: #6b7280; font-size: 0.9rem; margin-bottom: 1.5rem; }
+    .card {
+      background: #fff;
+      border: 2px solid #e5e0e0;
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 6px 20px rgba(200,16,46,0.12);
+      text-align: right;
+    }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 0.3rem; }
+    input {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      border: 2px solid #e5e0e0;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      margin-bottom: 0.9rem;
+      background: #fffafa;
+    }
+    input:focus { outline: none; border-color: #C8102E; box-shadow: 0 0 0 3px rgba(200,16,46,0.2); }
+    button {
+      width: 100%;
+      padding: 0.85rem;
+      background: #C8102E;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(200,16,46,0.35);
+    }
+    button:active { transform: scale(0.98); }
+    .err { color: #ef4444; font-size: 0.85rem; text-align: center; margin-bottom: 0.7rem; display: none; }
+    #app { display: none; text-align: center; }
+    #app h2 { color: #9B0C23; margin-bottom: 0.5rem; }
+    .logout {
+      display: inline-block;
+      margin-top: 1.5rem;
+      color: #C8102E;
+      font-weight: 600;
+      text-decoration: none;
+      border: 2px solid #C8102E;
+      padding: 0.5rem 1.2rem;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="loginWrap">
+    <div class="logo">⚽</div>
+    <h1>سیستم ثبت حوادث ورزشی</h1>
+    <p class="sub">ورود به سامانه</p>
+    <div class="card">
+      <form id="loginForm">
+        <label for="user">نام کاربری</label>
+        <input type="text" id="user" placeholder="نام کاربری را وارد کنید" autocomplete="username" required>
+        <label for="pass">رمز عبور</label>
+        <input type="password" id="pass" placeholder="رمز عبور را وارد کنید" autocomplete="current-password" required>
+        <p class="err" id="err">نام کاربری یا رمز عبور اشتباه است</p>
+        <button type="submit">ورود به سامانه</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="wrap" id="app">
+    <div class="logo">⚽</div>
+    <h2 id="roleLabel">—</h2>
+    <p style="color:#6b7280;margin-top:0.5rem;">با موفقیت وارد شدید</p>
+    <p style="color:#6b7280;font-size:0.85rem;margin-top:1rem;">برای استفاده از فرم کامل ثبت حادثه، نسخه کامل را از فایل زیپ جایگزین کنید.</p>
+    <a href="#" class="logout" id="logoutBtn">خروج از سامانه</a>
+  </div>
+
+  <script>
+    const USERS = {
+      medical:  { password: '1234', label: '🩺 مدیریت پزشکی' },
+      facility: { password: '1234', label: '🏟️ مدیریت مجموعه' },
+      reporter: { password: '1234', label: '📝 گزارش‌دهنده' }
+    };
+
+    function showApp(role) {
+      document.getElementById('loginWrap').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      document.getElementById('roleLabel').textContent = USERS[role].label;
+      localStorage.setItem('sports_user_role', role);
+    }
+
+    function showLogin() {
+      document.getElementById('loginWrap').style.display = 'block';
+      document.getElementById('app').style.display = 'none';
+      localStorage.removeItem('sports_user_role');
+      document.getElementById('err').style.display = 'none';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const u = document.getElementById('user').value.trim().toLowerCase();
+      const p = document.getElementById('pass').value;
+      if (USERS[u] && USERS[u].password === p) {
+        showApp(u);
+      } else {
+        document.getElementById('err').style.display = 'block';
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', function(e) {
+      e.preventDefault();
+      showLogin();
+    });
+
+    const saved = localStorage.getItem('sports_user_role');
+    if (saved && USERS[saved]) showApp(saved);
+  </script>
+</body>
+</html>
