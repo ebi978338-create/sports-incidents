@@ -1,1 +1,51 @@
-PLACEHOLDER_WILL_FAIL
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#C8102E">
+  <title>ثبت حوادث ورزشی</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="manifest" href="manifest.json">
+  <style>body{font-family:Vazirmatn,sans-serif;text-align:center;padding:2rem;background:#f8f5f5} .card{max-width:400px;margin:2rem auto;padding:1.5rem;border:2px solid #e5e0e0;border-radius:14px;background:white} input{width:100%;padding:0.75rem;margin:0.5rem 0;border:2px solid #e5e0e0;border-radius:10px;font-family:inherit} button{width:100%;padding:0.8rem;background:#C8102E;color:white;border:none;border-radius:12px;font-weight:700;font-family:inherit;cursor:pointer} .err{color:#ef4444;display:none}</style>
+</head>
+<body>
+  <div id="loginPage">
+    <h1 style="color:#9B0C23">⚽ سیستم ثبت حوادث ورزشی</h1>
+    <div class="card">
+      <form id="loginForm">
+        <input type="text" id="user" placeholder="نام کاربری" required>
+        <input type="password" id="pass" placeholder="رمز عبور" required>
+        <p class="err" id="err">نام کاربری یا رمز اشتباه است</p>
+        <button type="submit">ورود</button>
+      </form>
+      <p style="font-size:0.8rem;color:#666;margin-top:1rem">medical / facility / reporter &nbsp; رمز: 1234</p>
+    </div>
+  </div>
+  <div id="app" style="display:none">
+    <h2>خوش آمدید</h2>
+    <p id="roleLabel"></p>
+    <p><a href="#" onclick="location.reload()">خروج</a></p>
+    <p style="color:#666;margin-top:2rem">نسخه کامل در حال بارگذاری است... لطفا فایل کامل را از زیپ جایگزین کنید.</p>
+  </div>
+  <script>
+    const USERS = {medical:{p:'1234',r:'مدیریت پزشکی'},facility:{p:'1234',r:'مدیریت مجموعه'},reporter:{p:'1234',r:'گزارش‌دهنده'}};
+    document.getElementById('loginForm').onsubmit = e => {
+      e.preventDefault();
+      const u = document.getElementById('user').value.trim().toLowerCase();
+      const p = document.getElementById('pass').value;
+      if (USERS[u] && USERS[u].p === p) {
+        localStorage.setItem('role', u);
+        document.getElementById('loginPage').style.display = 'none';
+        document.getElementById('app').style.display = 'block';
+        document.getElementById('roleLabel').textContent = USERS[u].r;
+      } else document.getElementById('err').style.display = 'block';
+    };
+    if (localStorage.getItem('role') && USERS[localStorage.getItem('role')]) {
+      document.getElementById('loginPage').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      document.getElementById('roleLabel').textContent = USERS[localStorage.getItem('role')].r;
+    }
+  </script>
+</body>
+</html>
