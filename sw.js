@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sports-incidents-v3';
+const CACHE_NAME = 'sports-incidents-v1';
 const ASSETS = [
   './',
   './index.html',
