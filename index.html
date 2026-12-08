@@ -971,18 +971,39 @@
         <button class="btn btn-danger" id="clearBtn" style="margin-top:0.55rem;">🗑️ پاک کردن همه داده‌ها</button>
       </div>
     </div>
+
+    <!-- PAGE: تنظیمات / تغییر رمز -->
+    <div id="page-settings" class="page">
+      <div class="card">
+        <h2>⚙️ تنظیمات حساب</h2>
+        <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;">نقش فعلی: <strong id="settingsRoleLabel">—</strong></p>
+        <form id="changePassForm">
+          <label for="oldPass">رمز عبور فعلی</label>
+          <input type="password" id="oldPass" required autocomplete="current-password">
+          <label for="newPass">رمز عبور جدید</label>
+          <input type="password" id="newPass" required minlength="4" autocomplete="new-password">
+          <label for="newPass2">تکرار رمز جدید</label>
+          <input type="password" id="newPass2" required minlength="4" autocomplete="new-password">
+          <p id="passMsg" style="font-size:0.85rem;margin-bottom:0.7rem;display:none;"></p>
+          <button type="submit" class="btn btn-primary">ذخیره رمز جدید</button>
+        </form>
+      </div>
+    </div>
   </div> <!-- end mainApp -->
 
   <!-- Bottom Nav -->
   <div class="bottom-bar no-print" id="bottomBar" style="display:none;">
-    <button class="nav-btn active" data-page="form">
+    <button class="nav-btn active" data-page="form" id="navForm">
       <span class="icon">➕</span> ثبت
     </button>
-    <button class="nav-btn" data-page="list">
-      <span class="icon">📁</span> لیست
+    <button class="nav-btn" data-page="list" id="navList">
+      <span class="icon">📁</span> داده‌ها
     </button>
     <button class="nav-btn" data-page="reports" id="navReports">
-      <span class="icon">📊</span> گزارش‌ها
+      <span class="icon">📊</span> آمار
+    </button>
+    <button class="nav-btn" data-page="settings" id="navSettings">
+      <span class="icon">⚙️</span> تنظیمات
     </button>
   </div>
 
@@ -1025,13 +1046,28 @@
     const THEME_KEY = 'sports_theme';
     const ROLE_KEY = 'sports_user_role';
     const USER_KEY = 'sports_user_name';
+    const USERS_KEY = 'sports_users_db';
 
-    // کاربران تعریف‌شده (نام کاربری + رمز + نقش)
-    const USERS = {
+    const DEFAULT_USERS = {
       medical:  { password: '1234', role: 'medical',  label: '🩺 مدیریت پزشکی' },
       facility: { password: '1234', role: 'facility', label: '🏟️ مدیریت مجموعه' },
       reporter: { password: '1234', role: 'reporter', label: '📝 گزارش‌دهنده' }
     };
+
+    function loadUsers() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(USERS_KEY) || 'null');
+        if (saved && typeof saved === 'object') return saved;
+      } catch(e) {}
+      localStorage.setItem(USERS_KEY, JSON.stringify(DEFAULT_USERS));
+      return JSON.parse(JSON.stringify(DEFAULT_USERS));
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+
+    let USERS = loadUsers();
 
     const ROLE_LABELS = {
       medical: '🩺 مدیریت پزشکی',
@@ -1046,6 +1082,50 @@
     let isEditing = false;
     let currentRole = localStorage.getItem(ROLE_KEY) || null;
     let currentUser = localStorage.getItem(USER_KEY) || null;
+
+    // ===== Role-based UI =====
+    function applyRolePermissions(role) {
+      const navForm = document.getElementById('navForm');
+      const navList = document.getElementById('navList');
+      const navReports = document.getElementById('navReports');
+      const clearBtn = document.getElementById('clearBtn');
+
+      // reset
+      navForm.style.display = 'flex';
+      navList.style.display = 'flex';
+      navReports.style.display = 'flex';
+      if (clearBtn) clearBtn.style.display = 'none';
+
+      if (role === 'reporter') {
+        // فقط ثبت
+        navList.style.display = 'none';
+        navReports.style.display = 'none';
+        showPage('form');
+      } else if (role === 'facility') {
+        // فقط آمار و گزارش با فیلتر
+        navForm.style.display = 'none';
+        navList.style.display = 'none';
+        showPage('reports');
+      } else if (role === 'medical') {
+        // دسترسی کامل
+        if (clearBtn) clearBtn.style.display = 'block';
+        showPage('form');
+      }
+
+      const settingsLabel = document.getElementById('settingsRoleLabel');
+      if (settingsLabel) settingsLabel.textContent = ROLE_LABELS[role] || role;
+    }
+
+    function showPage(page) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const btn = document.querySelector(`.nav-btn[data-page="${page}"]`);
+      if (btn) btn.classList.add('active');
+      const pageEl = document.getElementById('page-' + page);
+      if (pageEl) pageEl.classList.add('active');
+      if (page === 'list') renderList();
+      if (page === 'reports') renderReports();
+    }
 
     // ===== Login / Auth System =====
     function loginSuccess(username, role) {
@@ -1067,6 +1147,8 @@
         else if (role === 'facility') roleSelect.value = 'مدیر مجموعه';
         else roleSelect.value = 'مربی / گزارش‌دهنده';
       }
+
+      applyRolePermissions(role);
 
       // پاک کردن فرم لاگین
       document.getElementById('loginUsername').value = '';
@@ -1095,6 +1177,7 @@
     // Login form submit
     document.getElementById('loginForm').addEventListener('submit', (e) => {
       e.preventDefault();
+      USERS = loadUsers();
       const username = document.getElementById('loginUsername').value.trim().toLowerCase();
       const password = document.getElementById('loginPassword').value;
       const errorEl = document.getElementById('loginError');
@@ -1108,9 +1191,46 @@
       }
     });
 
-    // Logout button (reuse the old role switch button)
+    // Logout button
     document.getElementById('roleSwitchBtn').addEventListener('click', logout);
     document.getElementById('roleSwitchBtn').title = 'خروج از سامانه';
+
+    // Change password
+    document.getElementById('changePassForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const oldP = document.getElementById('oldPass').value;
+      const newP = document.getElementById('newPass').value;
+      const newP2 = document.getElementById('newPass2').value;
+      const msg = document.getElementById('passMsg');
+      msg.style.display = 'block';
+
+      USERS = loadUsers();
+      const me = USERS[currentUser];
+      if (!me || me.password !== oldP) {
+        msg.style.color = 'var(--danger)';
+        msg.textContent = 'رمز فعلی اشتباه است';
+        return;
+      }
+      if (newP.length < 4) {
+        msg.style.color = 'var(--danger)';
+        msg.textContent = 'رمز جدید حداقل ۴ کاراکتر باشد';
+        return;
+      }
+      if (newP !== newP2) {
+        msg.style.color = 'var(--danger)';
+        msg.textContent = 'تکرار رمز با رمز جدید یکسان نیست';
+        return;
+      }
+      me.password = newP;
+      USERS[currentUser] = me;
+      saveUsers(USERS);
+      msg.style.color = '#059669';
+      msg.textContent = 'رمز عبور با موفقیت تغییر کرد';
+      document.getElementById('oldPass').value = '';
+      document.getElementById('newPass').value = '';
+      document.getElementById('newPass2').value = '';
+      showToast('رمز عبور به‌روز شد ✓');
+    });
 
     // Init: show login or main app
     if (currentRole && ROLE_LABELS[currentRole] && currentUser) {
@@ -1216,12 +1336,7 @@
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const page = btn.dataset.page;
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-        document.getElementById('page-' + page).classList.add('active');
-        if (page === 'list') renderList();
-        if (page === 'reports') renderReports();
+        showPage(page);
         if (page === 'form' && !isEditing) loadDraftHint();
       });
     });
@@ -1430,7 +1545,11 @@
       save();
       resetForm();
       clearDraft();
-      document.querySelector('[data-page="list"]').click();
+      if (currentRole === 'medical') {
+        showPage('list');
+      } else {
+        showPage('form');
+      }
     });
 
     function resetForm() {
@@ -1464,6 +1583,10 @@
 
     // ===== Edit =====
     function editIncident(id) {
+      if (currentRole !== 'medical') {
+        showToast('فقط مدیریت پزشکی مجاز به ویرایش است');
+        return;
+      }
       const inc = incidents.find(i => i.id === id);
       if (!inc) return;
 
@@ -1552,12 +1675,15 @@
         const photoHtml = inc.photo
           ? `<img class="thumb" src="${inc.photo}" alt="عکس" onclick="viewPhoto('${inc.id}')">`
           : '';
-        return `
-          <li class="record-item">
+        const canEdit = currentRole === 'medical';
+        const actionsHtml = canEdit ? `
             <div class="item-actions">
               <button onclick="editIncident(${inc.id})" title="ویرایش">✏️</button>
               <button class="del" onclick="deleteIncident(${inc.id})" title="حذف">✕</button>
-            </div>
+            </div>` : '';
+        return `
+          <li class="record-item">
+            ${actionsHtml}
             <h3>${escapeHtml(inc.personName)} — ${escapeHtml(inc.sport)}</h3>
             <div class="record-meta">
               ${dateStr} | ${escapeHtml(inc.eventType || '')} | ${escapeHtml(inc.location)}
@@ -1582,6 +1708,10 @@
     });
 
     function deleteIncident(id) {
+      if (currentRole !== 'medical') {
+        showToast('فقط مدیریت پزشکی مجاز به حذف است');
+        return;
+      }
       if (!confirm('آیا از حذف این مورد مطمئن هستید؟')) return;
       incidents = incidents.filter(i => i.id !== id);
       save();
@@ -1767,6 +1897,10 @@
 
     // ===== Clear All =====
     document.getElementById('clearBtn').addEventListener('click', () => {
+      if (currentRole !== 'medical') {
+        showToast('فقط مدیریت پزشکی مجاز است');
+        return;
+      }
       if (incidents.length === 0) return;
       if (!confirm('همه حوادث پاک شوند؟ این عمل قابل بازگشت نیست.')) return;
       incidents = [];
